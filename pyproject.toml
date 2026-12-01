@@ -1,0 +1,6 @@
+[project]
+name = "trtt-immutable-audit-trail-changelog-vault"
+version = "0.1.0"
+description = "Local-first append-only, tamper-evident audit log"
+requires-python = ">=3.11"
+dependencies = []
