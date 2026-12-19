@@ -53,7 +53,10 @@ def verify_events(events: list[dict[str, Any]]) -> dict[str, Any]:
             raise VaultError(f"Sequence mismatch at event {sequence}")
         if not isinstance(event["details"], dict):
             raise VaultError(f"Details must be an object at event {sequence}")
-        if event["event_id"] in seen:
+        event_id = event["event_id"]
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise VaultError(f"event_id must be a non-empty string at event {sequence}")
+        if event_id in seen:
             raise VaultError(f"Duplicate event_id at event {sequence}")
         if event["previous_hash"] != previous:
             raise VaultError(f"Previous-hash mismatch at event {sequence}")
