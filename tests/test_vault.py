@@ -35,6 +35,14 @@ class VaultTests(unittest.TestCase):
         self.vault.write_text(rows[1] + "\n")
         with self.assertRaises(VaultError):
             verify_vault(self.vault)
+    def test_invalid_event_id_type_is_rejected(self):
+        self.append()
+        event = json.loads(self.vault.read_text().splitlines()[0])
+        event["event_id"] = []
+        event["event_hash"] = event_digest(event)
+        self.vault.write_text(json.dumps(event) + "\n")
+        with self.assertRaisesRegex(VaultError, "event_id must be a non-empty string"):
+            verify_vault(self.vault)
     def test_duplicate_event_id_is_detected(self):
         self.append(); self.append("second")
         rows = [json.loads(line) for line in self.vault.read_text().splitlines()]
