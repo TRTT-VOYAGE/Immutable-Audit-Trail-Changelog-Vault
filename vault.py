@@ -39,6 +39,12 @@ def read_events(path: Path) -> list[dict[str, Any]]:
         raise VaultError(f"Cannot read vault: {exc}") from exc
     return events
 
+def _require_non_empty_text(label: str, value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise VaultError(f"{label} must be a non-empty string")
+    return value
+
+
 def verify_events(events: list[dict[str, Any]]) -> dict[str, Any]:
     previous, seen = GENESIS_HASH, set()
     required = {"schema_version","sequence","event_id","occurred_at","actor","source",
@@ -47,6 +53,8 @@ def verify_events(events: list[dict[str, Any]]) -> dict[str, Any]:
         missing = sorted(required - event.keys())
         if missing:
             raise VaultError(f"Event {sequence} missing fields: {', '.join(missing)}")
+        for field in ("actor", "source", "action"):
+            _require_non_empty_text(field, event[field])
         if event["schema_version"] != SCHEMA_VERSION:
             raise VaultError(f"Unsupported schema version at event {sequence}")
         if event["sequence"] != sequence:
@@ -74,8 +82,7 @@ def verify_vault(path: Path) -> dict[str, Any]:
 def append_event(path: Path, *, actor: str, source: str, action: str,
                  details: dict[str, Any]) -> dict[str, Any]:
     for label, value in (("actor", actor), ("source", source), ("action", action)):
-        if not value.strip():
-            raise VaultError(f"{label} must not be empty")
+        _require_non_empty_text(label, value)
     if not isinstance(details, dict):
         raise VaultError("details must be a JSON object")
     path.parent.mkdir(parents=True, exist_ok=True)
