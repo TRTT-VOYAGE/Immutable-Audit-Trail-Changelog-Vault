@@ -63,7 +63,7 @@ class VaultTests(unittest.TestCase):
             append_event(self.vault, actor="a", source="s", action="x", details=[])
 
     def test_append_rejects_non_string_and_blank_text_fields(self):
-        for field, value in (("actor", None), ("source", 7)):
+        for field, value in (("actor", None), ("source", 7), ("action", "   ")):
             with self.subTest(field=field, value=value):
                 kwargs = {"actor": "test-user", "source": "unit-test", "action": "created"}
                 kwargs[field] = value
