@@ -61,5 +61,27 @@ class VaultTests(unittest.TestCase):
     def test_invalid_details_rejected(self):
         with self.assertRaisesRegex(VaultError, "details must be a JSON object"):
             append_event(self.vault, actor="a", source="s", action="x", details=[])
+
+    def test_append_rejects_non_string_and_blank_text_fields(self):
+        for field, value in (("actor", None), ("source", 7), ("action", "   ")):
+            with self.subTest(field=field, value=value):
+                kwargs = {"actor": "test-user", "source": "unit-test", "action": "created"}
+                kwargs[field] = value
+                with self.assertRaisesRegex(VaultError, rf"{field} must be a non-empty string"):
+                    append_event(self.vault, **kwargs, details={})
+
+    def test_verify_rejects_non_string_and_blank_text_fields_even_with_valid_hash(self):
+        for field, value in (("actor", None), ("source", 7), ("action", "   ")):
+            with self.subTest(field=field, value=value):
+                vault = self.root / f"{field}.jsonl"
+                append_event(vault, actor="test-user", source="unit-test",
+                             action="created", details={})
+                event = json.loads(vault.read_text(encoding="utf-8").splitlines()[0])
+                event[field] = value
+                event["event_hash"] = event_digest(event)
+                vault.write_text(json.dumps(event) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(VaultError, rf"{field} must be a non-empty string"):
+                    verify_vault(vault)
+
 if __name__ == "__main__":
     unittest.main()
