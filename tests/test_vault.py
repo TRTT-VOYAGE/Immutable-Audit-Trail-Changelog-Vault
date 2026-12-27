@@ -76,7 +76,7 @@ class VaultTests(unittest.TestCase):
                 event = self.append()
                 event[field] = value
                 event["event_hash"] = event_digest(event)
-                self.vault.write_text(json.dumps(event) + "\\n", encoding="utf-8")
+                self.vault.write_text(json.dumps(event) + "\n", encoding="utf-8")
                 with self.assertRaisesRegex(VaultError, rf"{field} must be a non-empty string"):
                     verify_vault(self.vault)
 
