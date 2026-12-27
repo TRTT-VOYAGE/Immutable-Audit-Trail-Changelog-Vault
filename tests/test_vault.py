@@ -73,12 +73,15 @@ class VaultTests(unittest.TestCase):
     def test_verify_rejects_non_string_and_blank_text_fields_even_with_valid_hash(self):
         for field, value in (("actor", None), ("source", 7), ("action", "   ")):
             with self.subTest(field=field, value=value):
-                event = self.append()
+                vault = self.root / f"{field}.jsonl"
+                append_event(vault, actor="test-user", source="unit-test",
+                             action="created", details={})
+                event = json.loads(vault.read_text(encoding="utf-8").splitlines()[0])
                 event[field] = value
                 event["event_hash"] = event_digest(event)
-                self.vault.write_text(json.dumps(event) + "\n", encoding="utf-8")
+                vault.write_text(json.dumps(event) + "\n", encoding="utf-8")
                 with self.assertRaisesRegex(VaultError, rf"{field} must be a non-empty string"):
-                    verify_vault(self.vault)
+                    verify_vault(vault)
 
 if __name__ == "__main__":
     unittest.main()
